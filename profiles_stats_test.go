@@ -30,6 +30,18 @@ func TestProfiles(t *testing.T) {
 	if strings.Contains(strings.Join(apps, ","), "crewchief") {
 		t.Fatal("un profil ne doit pas ajouter de logiciel au jeu")
 	}
+	// Un logiciel coché seulement dans le profil (aucun jeu ne l'a) est lancé :
+	// c'est le cas de SteamVR dans le profil VR.
+	c.Apps = append(c.Apps, App{ID: "steamvr", Name: "SteamVR", Path: `C:\SteamVR\vrmonitor.exe`, Process: "vrmonitor.exe"})
+	c.Profiles[0].Apps = []string{"steamvr", "pimax", "pithouse", "simhub", "crewchief"}
+	apps, _, _ = c.sequence(mustGame(t, c, "ams2"), "vr")
+	if got := strings.Join(apps, ","); !strings.Contains(got, "steamvr") || !strings.HasPrefix(got, "pimax,") {
+		t.Fatalf("profil VR avec SteamVR : %s", got)
+	}
+	apps, _, _ = c.sequence(mustGame(t, c, "ams2"), "flat")
+	if strings.Contains(strings.Join(apps, ","), "steamvr") {
+		t.Fatal("SteamVR ne doit pas partir en profil Écran")
+	}
 	bad := c
 	bad.Profiles = []Profile{{ID: "x", Name: "X", Apps: []string{"inconnu"}}}
 	if bad.validate() == nil {

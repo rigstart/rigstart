@@ -382,12 +382,42 @@ func newMux() *http.ServeMux {
 	return mux
 }
 
+// stopLegacyInstance ferme un ancien SimLauncher (1.7 ou avant) qui occupe le port de
+// l'interface : sans cela, ouvrir RigStart affichait la fenêtre de l'ancienne version,
+// avec son ancienne configuration. Seul notre ancien programme répond à cet en-tête ;
+// une instance de RigStart le refuse (403). Renvoie true si l'ancienne version a quitté.
+func stopLegacyInstance(addr string) bool {
+	req, err := http.NewRequest(http.MethodPost, "http://"+addr+"/api/quit", nil)
+	if err != nil {
+		return false
+	}
+	req.Header.Set("X-SimLauncher", "1")
+	resp, err := (&http.Client{Timeout: 3 * time.Second}).Do(req)
+	if err != nil {
+		return false
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return false
+	}
+	log.Print("Ancienne version SimLauncher fermée (elle occupait le port de l'interface)")
+	removeLegacyAutostart()
+	return true
+}
+
 // runUI démarre le serveur local. tray=true : icône de notification, pas de fenêtre
 // et pas d'arrêt automatique. Si une instance tourne déjà, on lui ouvre une fenêtre.
 func runUI(c Config, tray, openWindow bool) error {
 	addr := fmt.Sprintf("127.0.0.1:%d", c.Settings.UIPort)
 	url := "http://" + addr + "/"
 	ln, err := net.Listen("tcp", addr)
+	if err != nil && stopLegacyInstance(addr) {
+		justUpdated = false
+		for i := 0; err != nil && i < 30; i++ {
+			time.Sleep(500 * time.Millisecond)
+			ln, err = net.Listen("tcp", addr)
+		}
+	}
 	for i := 0; err != nil && justUpdated && i < 30; i++ {
 		time.Sleep(500 * time.Millisecond) // l'ancienne version est en train de quitter
 		ln, err = net.Listen("tcp", addr)

@@ -335,6 +335,21 @@ func migrateAutostart() {
 	}
 }
 
+// removeLegacyAutostart retire l'entrée « SimLauncher » de démarrage avec Windows si elle
+// lance notre ancien exe (SimLauncher.exe --tray). Appelé après avoir fermé l'ancienne
+// version : sinon elle revient à chaque démarrage du PC et reprend le port de l'interface.
+func removeLegacyAutostart() {
+	out, err := hidden(exec.Command("reg", "query", runKey, "/v", "SimLauncher")).Output()
+	v := strings.ToLower(string(out))
+	if err != nil || !strings.Contains(v, "simlauncher.exe") || !strings.Contains(v, "--tray") {
+		return
+	}
+	if hidden(exec.Command("reg", "delete", runKey, "/v", "SimLauncher", "/f")).Run() == nil {
+		log.Print("Démarrage automatique de l'ancien SimLauncher remplacé par RigStart")
+		_ = setAutostart(true)
+	}
+}
+
 // uninstallKey : entrée « Applications installées » créée par l'installeur (installer/rigstart.iss).
 const uninstallKey = `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6F1C2B7E-4A3D-4E8B-9C21-5D7A0B3E9F14}_is1`
 

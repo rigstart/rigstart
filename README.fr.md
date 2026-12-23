@@ -266,6 +266,7 @@ L'installeur se construit avec [Inno Setup 6](https://jrsoftware.org/isinfo.php)
 
 | Version | Changements |
 |---|---|
+| 1.8.2 | Profils : un logiciel coché seulement dans un profil (comme SteamVR en VR) démarre enfin ; ouvrir RigStart ferme un ancien SimLauncher encore lancé et remplace son démarrage avec Windows. |
 | 1.8.1 | Installeur Windows (`RigStart-Setup.exe`) : menu Démarrer, raccourci Bureau et démarrage avec Windows au choix, désinstallation depuis *Paramètres › Applications*, sans droits administrateur. |
 | 1.8.0 | Nouveau nom : RigStart (anciennement SimLauncher), nouvelle adresse GitHub (`rigstart/rigstart`), copie automatique de la configuration, des heures de jeu et des images de SimLauncher. |
 | 1.7.0 | Onglet *Général* réorganisé : rester près de l'horloge quand on ferme la fenêtre, fermeture douce ou immédiate, export et import de la configuration. |

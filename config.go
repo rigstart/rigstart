@@ -362,14 +362,36 @@ func (c *Config) sequence(g Game, profileID string) ([]string, string, error) {
 	if !ok {
 		return nil, "", TE("profile_unknown", profileID)
 	}
-	allowed := map[string]bool{}
-	for _, a := range p.Apps {
-		allowed[a] = true
-	}
-	var apps []string
+	// Un logiciel du profil est lancé s'il est coché pour ce jeu, ou s'il n'est
+	// coché pour aucun jeu (SteamVR par exemple : il ne sert qu'au profil VR).
+	// Sans cette deuxième règle, un logiciel ajouté seulement au profil ne
+	// démarrait jamais.
+	inGame, inAnyGame := map[string]bool{}, map[string]bool{}
 	for _, a := range g.Apps {
-		if allowed[a] {
-			apps = append(apps, a)
+		inGame[a] = true
+	}
+	for _, og := range c.Games {
+		for _, a := range og.Apps {
+			inAnyGame[a] = true
+		}
+	}
+	wanted := map[string]bool{}
+	for _, a := range p.Apps {
+		if inGame[a] || !inAnyGame[a] {
+			wanted[a] = true
+		}
+	}
+	// Ordre de la liste des logiciels (réglages › Logiciels), puis ceux du jeu inconnus de la liste.
+	var apps []string
+	seen := map[string]bool{}
+	for _, a := range c.Apps {
+		if wanted[a.ID] && !seen[a.ID] {
+			apps, seen[a.ID] = append(apps, a.ID), true
+		}
+	}
+	for _, a := range g.Apps {
+		if wanted[a] && !seen[a] {
+			apps, seen[a] = append(apps, a), true
 		}
 	}
 	return apps, p.DisplayName(), nil

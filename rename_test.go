@@ -88,3 +88,25 @@ func TestUpdateAssetNames(t *testing.T) {
 		t.Fatalf("RigStart.exe attendu : %+v", u)
 	}
 }
+
+// Un ancien SimLauncher qui occupe le port est fermé ; une instance RigStart ne l'est pas.
+func TestStopLegacyInstance(t *testing.T) {
+	quit := false
+	old := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/quit" && r.Method == http.MethodPost && r.Header.Get("X-SimLauncher") == "1" {
+			quit = true
+			fmt.Fprint(w, `{"ok":true}`)
+			return
+		}
+		w.WriteHeader(http.StatusForbidden)
+	}))
+	defer old.Close()
+	if !stopLegacyInstance(strings.TrimPrefix(old.URL, "http://")) || !quit {
+		t.Fatal("l'ancienne version aurait dû être fermée")
+	}
+	cur := httptest.NewServer(newMux())
+	defer cur.Close()
+	if stopLegacyInstance(strings.TrimPrefix(cur.URL, "http://")) {
+		t.Fatal("une instance RigStart ne doit pas être fermée")
+	}
+}
