@@ -187,6 +187,7 @@ RigStart speaks the [Model Context Protocol](https://modelcontextprotocol.io) ov
 | `end_session` | Closes the game and every app |
 | `add_game`, `add_app` | Adds a game (Steam AppID or .exe) or an app, optionally to some games |
 | `scan_steam_games`, `import_steam_games` | Lists installed Steam games and adds them with their picture |
+| `simhub_wind_status`, `simhub_wind_set` | Reads SimHub's ShakeIt Wind settings (main switch, active profile); turns the main switch on or off while SimHub is closed, with a backup |
 
 Examples: *"Launch Le Mans Ultimate"*, *"Is SimHub running?"*, *"Add my new Steam racing games"*, *"Add OpenKneeboard before AMS2 and LMU"*, *"End the session"*.
 
@@ -266,6 +267,7 @@ The installer is built with [Inno Setup 6](https://jrsoftware.org/isinfo.php) on
 
 | Version | Changes |
 |---|---|
+| 1.8.3 | MCP tools `simhub_wind_status` and `simhub_wind_set` for SimHub's ShakeIt Wind. |
 | 1.8.2 | Profiles: an app ticked only in a profile (such as SteamVR in VR) now starts; opening RigStart closes an old SimLauncher that was still running and replaces its start-with-Windows entry. |
 | 1.8.1 | Windows installer (`RigStart-Setup.exe`): Start menu, optional desktop shortcut and start with Windows, uninstall from *Settings › Apps*, no administrator rights. |
 | 1.8.0 | Renamed RigStart (formerly SimLauncher), new home on GitHub (`rigstart/rigstart`), automatic copy of the SimLauncher configuration, play time and pictures. |

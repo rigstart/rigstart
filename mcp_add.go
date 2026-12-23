@@ -49,6 +49,9 @@ func init() {
 
 func init() {
 	mcpTools = append(mcpTools,
+		mcpTool{"simhub_wind_status", "Read SimHub's ShakeIt Wind settings: whether the main wind switch is on, the active wind profile, each profile's rest and speed wind, and whether SimHub is running. Read-only; SimHub may be open.", noArgs()},
+		mcpTool{"simhub_wind_set", "Turn SimHub's main ShakeIt Wind switch on or off. Only works while SimHub is closed (SimHub would overwrite the change); a backup of the settings file is made first. Changes nothing else.", map[string]any{
+			"type": "object", "properties": map[string]any{"enabled": map[string]any{"type": "boolean", "description": "true to turn the wind on, false to turn it off"}}, "required": []string{"enabled"}, "additionalProperties": false}},
 		mcpTool{"end_session", "End the sim racing session: close the running game and every companion app, then call the end-of-session webhook if one is set.", noArgs()},
 		mcpTool{"scan_steam_games", "List the games installed in Steam on this PC. By default only known sim racing games; set all to true for every installed game. Shows which ones are already in RigStart.", map[string]any{
 			"type": "object", "properties": map[string]any{"all": map[string]any{"type": "boolean", "description": "Include every installed Steam game, not only racing games"}}, "additionalProperties": false}},

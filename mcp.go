@@ -214,6 +214,27 @@ func callTool(name string, args map[string]any) map[string]any {
 			return toolText(err.Error(), true)
 		}
 		return toolText(text, false)
+	case "simhub_wind_status":
+		st, err := readWind(c)
+		if err != nil {
+			return toolText(err.Error(), true)
+		}
+		j, _ := json.MarshalIndent(st, "", "  ")
+		return toolText(string(j), false)
+	case "simhub_wind_set":
+		on, ok := args["enabled"].(bool)
+		if !ok {
+			return toolText("enabled (true/false) is required", true)
+		}
+		backup, err := setWindEnabled(c, on)
+		if err != nil {
+			return toolText(err.Error(), true)
+		}
+		state := "off"
+		if on {
+			state = "on"
+		}
+		return toolText(fmt.Sprintf("ShakeIt Wind main switch is now %s. Backup: %s", state, backup), false)
 	case "add_game", "add_app":
 		f := mcpAddGame
 		if name == "add_app" {
