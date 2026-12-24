@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-const version = "1.8.3"
+const version = "1.8.4"
 
 func main() {
 	gameID := flag.String("game", "", "lance le jeu indiqué (ex. ams2) sans interface — pour le Stream Deck")

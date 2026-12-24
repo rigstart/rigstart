@@ -267,6 +267,7 @@ The installer is built with [Inno Setup 6](https://jrsoftware.org/isinfo.php) on
 
 | Version | Changes |
 |---|---|
+| 1.8.4 | Settings › Apps: numbered list with ▲ ▼ arrows to change the start order without opening each app. |
 | 1.8.3 | MCP tools `simhub_wind_status` and `simhub_wind_set` for SimHub's ShakeIt Wind. |
 | 1.8.2 | Profiles: an app ticked only in a profile (such as SteamVR in VR) now starts; opening RigStart closes an old SimLauncher that was still running and replaces its start-with-Windows entry. |
 | 1.8.1 | Windows installer (`RigStart-Setup.exe`): Start menu, optional desktop shortcut and start with Windows, uninstall from *Settings › Apps*, no administrator rights. |

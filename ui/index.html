@@ -192,6 +192,10 @@ details.item .sthumb{width:64px;height:30px;object-fit:cover;border-radius:3px;b
 details.item .sname{font-weight:600}
 details.item .smeta{color:var(--mute);font-size:13px;margin-left:auto;text-align:right}
 details.item .smeta .warn{color:#ff8a80}
+details.item .ord{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:11px;background:var(--line);font-size:12px;font-weight:600;margin-right:8px}
+details.item .sord{display:inline-flex;gap:4px;margin-left:10px}
+details.item .sord .mini{padding:2px 8px;line-height:1.2}
+details.item .sord .mini:disabled{opacity:.35;cursor:default}
 details.item>.row{margin:0;background:none;border-top:1px solid var(--line);border-radius:0 0 6px 6px}
 @media (max-width:820px){.setwrap{grid-template-columns:1fr}.subnav{flex-direction:row;flex-wrap:wrap;position:static}}
 .bar{position:sticky;bottom:0;display:flex;gap:12px;align-items:center;padding:14px 0;background:var(--asphalt);border-top:1px solid var(--line)}
@@ -394,7 +398,7 @@ exe_missing:"Exécutable introuvable",close:"Fermer",start:"Démarrer",
 seq_title:"Séquence",seq_hint:"Les logiciels se lancent dans l'ordre de l'onglet Logiciels, puis le jeu après la pause.",
 pause:"Pause avant le jeu (s)",close_on_exit:"Fermer les logiciels à la fin du jeu",port:"Port de l'interface",
 autostart:"Démarrer avec Windows",auto_on:"Activé",auto_off:"Désactivé",
-apps_edit_title:"Logiciels compagnons",apps_hint:"Le nom du processus sert à savoir si le logiciel tourne déjà. Il apparaît dans le Gestionnaire des tâches, onglet Détails.",
+apps_edit_title:"Logiciels compagnons",apps_hint:"Le nom du processus sert à savoir si le logiciel tourne déjà. Il apparaît dans le Gestionnaire des tâches, onglet Détails. Les logiciels démarrent dans l'ordre de cette liste : change-le avec les flèches ▲ ▼.",
 add_app:"Ajouter un logiciel",games_title:"Jeux",games_hint:"Indique un AppID Steam, ou un exécutable pour les jeux hors Steam. L'identifiant court sert au Stream Deck.",
 add_game:"Ajouter un jeu",save:"Enregistrer",revert:"Annuler les modifications",reset:"Réglages d'origine",unsaved:"Modifications non enregistrées",saved:"Enregistré",
 reset_confirm:"Remettre tous les réglages d'origine ?",del_confirm:"Supprimer « {name} » ?",
@@ -413,7 +417,7 @@ exe_missing:"Executable not found",close:"Close",start:"Start",
 seq_title:"Sequence",seq_hint:"Apps start in the order of the Apps tab, then the game after the pause.",
 pause:"Pause before the game (s)",close_on_exit:"Close apps when the game exits",port:"Interface port",
 autostart:"Start with Windows",auto_on:"On",auto_off:"Off",
-apps_edit_title:"Companion apps",apps_hint:"The process name tells whether the app is already running. You can find it in Task Manager, Details tab.",
+apps_edit_title:"Companion apps",apps_hint:"The process name tells whether the app is already running. You can find it in Task Manager, Details tab. Apps start in the order of this list: change it with the ▲ ▼ arrows.",
 add_app:"Add an app",games_title:"Games",games_hint:"Enter a Steam AppID, or an executable for non-Steam games. The short ID is used by the Stream Deck.",
 add_game:"Add a game",save:"Save",revert:"Discard changes",reset:"Restore defaults",unsaved:"Unsaved changes",saved:"Saved",
 reset_confirm:"Restore all default settings?",del_confirm:"Delete “{name}”?",
@@ -432,7 +436,7 @@ exe_missing:"Executável não encontrado",close:"Fechar",start:"Iniciar",
 seq_title:"Sequência",seq_hint:"Os programas iniciam na ordem da aba Programas e, depois da pausa, o jogo.",
 pause:"Pausa antes do jogo (s)",close_on_exit:"Fechar os programas quando o jogo termina",port:"Porta da interface",
 autostart:"Iniciar com o Windows",auto_on:"Ativado",auto_off:"Desativado",
-apps_edit_title:"Programas auxiliares",apps_hint:"O nome do processo indica se o programa já está em execução. Ele aparece no Gerenciador de Tarefas, aba Detalhes.",
+apps_edit_title:"Programas auxiliares",apps_hint:"O nome do processo indica se o programa já está em execução. Ele aparece no Gerenciador de Tarefas, aba Detalhes. Os programas iniciam na ordem desta lista: altere-a com as setas ▲ ▼.",
 add_app:"Adicionar programa",games_title:"Jogos",games_hint:"Informe um AppID da Steam, ou um executável para jogos fora da Steam. O ID curto é usado pelo Stream Deck.",
 add_game:"Adicionar jogo",save:"Salvar",revert:"Descartar alterações",reset:"Restaurar padrões",unsaved:"Alterações não salvas",saved:"Salvo",
 reset_confirm:"Restaurar todas as configurações padrão?",del_confirm:"Excluir “{name}”?",
@@ -451,7 +455,7 @@ exe_missing:"Ejecutable no encontrado",close:"Cerrar",start:"Iniciar",
 seq_title:"Secuencia",seq_hint:"Los programas se inician en el orden de la pestaña Programas y, tras la pausa, el juego.",
 pause:"Pausa antes del juego (s)",close_on_exit:"Cerrar los programas al terminar el juego",port:"Puerto de la interfaz",
 autostart:"Iniciar con Windows",auto_on:"Activado",auto_off:"Desactivado",
-apps_edit_title:"Aplicaciones complementarias",apps_hint:"El nombre del proceso indica si la aplicación ya está en marcha. Aparece en el Administrador de tareas, pestaña Detalles.",
+apps_edit_title:"Aplicaciones complementarias",apps_hint:"El nombre del proceso indica si la aplicación ya está en marcha. Aparece en el Administrador de tareas, pestaña Detalles. Las aplicaciones se inician en el orden de esta lista: cámbialo con las flechas ▲ ▼.",
 add_app:"Añadir aplicación",games_title:"Juegos",games_hint:"Indica un AppID de Steam, o un ejecutable para juegos fuera de Steam. El ID corto lo usa el Stream Deck.",
 add_game:"Añadir juego",save:"Guardar",revert:"Descartar cambios",reset:"Restaurar valores",unsaved:"Cambios sin guardar",saved:"Guardado",
 reset_confirm:"¿Restaurar todos los ajustes predeterminados?",del_confirm:"¿Eliminar «{name}»?",
@@ -470,7 +474,7 @@ exe_missing:"找不到可执行文件",close:"关闭",start:"启动",
 seq_title:"启动流程",seq_hint:"程序按“程序”页中的顺序启动，等待之后再启动游戏。",
 pause:"启动游戏前等待（秒）",close_on_exit:"游戏结束时关闭程序",port:"界面端口",
 autostart:"随 Windows 启动",auto_on:"已启用",auto_off:"已停用",
-apps_edit_title:"配套软件",apps_hint:"进程名用于判断软件是否已在运行，可在任务管理器的“详细信息”选项卡中找到。",
+apps_edit_title:"配套软件",apps_hint:"进程名用于判断软件是否已在运行，可在任务管理器的“详细信息”选项卡中找到。软件按此列表的顺序启动，可用 ▲ ▼ 箭头调整。",
 add_app:"添加软件",games_title:"游戏",games_hint:"填写 Steam AppID，非 Steam 游戏请填写可执行文件。短 ID 供 Stream Deck 使用。",
 add_game:"添加游戏",save:"保存",revert:"放弃更改",reset:"恢复默认",unsaved:"有未保存的更改",saved:"已保存",
 reset_confirm:"恢复所有默认设置？",del_confirm:"删除“{name}”？",
@@ -640,7 +644,8 @@ function renderEditor(){
     </div>`).join('');
   collapse('#ed-apps','app',draft.apps,a=>{
     const miss=(state.apps.find(x=>x.id===a.id)||{}).found===false;
-    return `<span class="sname">${esc(a.name)}</span><span class="smeta">${esc(a.process||'')}${miss?` · <span class="warn">${t('exe_missing')}</span>`:''}</span>`;
+    const i=draft.apps.indexOf(a), last=draft.apps.length-1;
+    return `<span class="ord">${i+1}</span><span class="sname">${esc(a.name)}</span><span class="smeta">${esc(a.process||'')}${miss?` · <span class="warn">${t('exe_missing')}</span>`:''}</span><span class="sord"><button class="mini" type="button" data-smove="-1" data-si="${i}" title="${esc(t('f_up'))}" aria-label="${esc(t('f_up'))} : ${esc(a.name)}" ${i===0?'disabled':''}>▲</button><button class="mini" type="button" data-smove="1" data-si="${i}" title="${esc(t('f_down'))}" aria-label="${esc(t('f_down'))} : ${esc(a.name)}" ${i===last?'disabled':''}>▼</button></span>`;
   });
   collapse('#ed-games','game',draft.games,g=>{
     const pic=g.image&&state.config.games.some(x=>x.id===g.id&&x.image===g.image);
@@ -706,6 +711,19 @@ function bindEditor(){
   });
   $('#v-settings').addEventListener('click',async e=>{
     const tg=e.target, row=tg.closest('.row[data-i]');
+    if(tg.dataset.smove){
+      e.preventDefault(); e.stopPropagation();
+      const i=+tg.dataset.si, j=i+ +tg.dataset.smove, list=draft.apps;
+      if(j<0||j>=list.length) return;
+      [list[i],list[j]]=[list[j],list[i]];
+      const oi=openItems.has('app:'+i), oj=openItems.has('app:'+j);
+      openItems.delete('app:'+i); openItems.delete('app:'+j);
+      if(oi) openItems.add('app:'+j); if(oj) openItems.add('app:'+i);
+      const order=list.map(a=>a.id); draft.games.forEach(g=>g.apps.sort((a,b)=>order.indexOf(a)-order.indexOf(b)));
+      mark(); renderEditor();
+      const b=document.querySelector(`#ed-apps [data-smove="${tg.dataset.smove}"][data-si="${j}"]`); if(b&&!b.disabled) b.focus();
+      return;
+    }
     if(!row) return;
     const isApp=row.classList.contains('app'), list=listOf(row), i=+row.dataset.i;
     if(tg.dataset.del){
