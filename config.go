@@ -15,11 +15,20 @@ import (
 type App struct {
 	ID          string `json:"id"`
 	Name        string `json:"name"`
-	Path        string `json:"path"`        // chemin complet de l'exécutable
-	Args        string `json:"args"`        // arguments optionnels
-	Process     string `json:"process"`     // nom du processus (ex. SimHubWPF.exe) pour savoir s'il tourne
-	DelayAfter  int    `json:"delayAfter"`  // secondes à attendre après l'avoir démarré
-	CloseOnExit bool   `json:"closeOnExit"` // fermer quand le jeu se termine (si l'option globale est active)
+	Path        string `json:"path"`                  // chemin complet de l'exécutable
+	Args        string `json:"args"`                  // arguments optionnels
+	Process     string `json:"process"`               // nom du processus (ex. SimHubWPF.exe) pour savoir s'il tourne
+	DelayAfter  int    `json:"delayAfter"`            // secondes à attendre après l'avoir démarré
+	CloseOnExit bool   `json:"closeOnExit"`           // fermer quand le jeu se termine (si l'option globale est active)
+	WaitFor     string `json:"waitFor,omitempty"`     // attendre qu'il soit prêt : un processus (.exe) ou un périphérique (nom)
+	WaitTimeout int    `json:"waitTimeout,omitempty"` // secondes d'attente au plus (défaut 60)
+}
+
+// Check : vérification faite avant de lancer le jeu (un périphérique doit être présent).
+type Check struct {
+	Name     string   `json:"name"`
+	Device   string   `json:"device"`             // texte cherché dans le nom des périphériques de Windows
+	Profiles []string `json:"profiles,omitempty"` // profils concernés (vide : tous)
 }
 
 // Game : un jeu de simulation.
@@ -38,17 +47,20 @@ type Game struct {
 }
 
 type Settings struct {
-	DelayBeforeGame int    `json:"delayBeforeGame"` // pause après le démarrage des logiciels
-	CloseAppsOnExit bool   `json:"closeAppsOnExit"` // fermer les logiciels marqués quand le jeu se termine
-	UIPort          int    `json:"uiPort"`
-	Language        string `json:"language"`                // "auto", fr, en, pt, es, zh
-	NoUpdateCheck   bool   `json:"noUpdateCheck,omitempty"` // ne pas vérifier les nouvelles versions
-	AutoUpdate      bool   `json:"autoUpdate,omitempty"`    // installer les mises à jour sans demander
-	WebhookStart    string `json:"webhookStart,omitempty"`  // URL appelée (POST) au début d'une session
-	WebhookEnd      string `json:"webhookEnd,omitempty"`    // URL appelée à la fin (jeu fermé ou « Fin de session »)
-	CardStyle       string `json:"cardStyle,omitempty"`     // classic (défaut), band, sheet, row
-	KeepInTray      bool   `json:"keepInTray,omitempty"`    // rester près de l'horloge quand la fenêtre est fermée
-	ForceClose      bool   `json:"forceClose,omitempty"`    // fermer les logiciels tout de suite, sans fermeture douce
+	DelayBeforeGame int     `json:"delayBeforeGame"` // pause après le démarrage des logiciels
+	CloseAppsOnExit bool    `json:"closeAppsOnExit"` // fermer les logiciels marqués quand le jeu se termine
+	UIPort          int     `json:"uiPort"`
+	Language        string  `json:"language"`                  // "auto", fr, en, pt, es, zh
+	NoUpdateCheck   bool    `json:"noUpdateCheck,omitempty"`   // ne pas vérifier les nouvelles versions
+	AutoUpdate      bool    `json:"autoUpdate,omitempty"`      // installer les mises à jour sans demander
+	WebhookStart    string  `json:"webhookStart,omitempty"`    // URL appelée (POST) au début d'une session
+	WebhookEnd      string  `json:"webhookEnd,omitempty"`      // URL appelée à la fin (jeu fermé ou « Fin de session »)
+	CardStyle       string  `json:"cardStyle,omitempty"`       // classic (défaut), band, sheet, row
+	KeepInTray      bool    `json:"keepInTray,omitempty"`      // rester près de l'horloge quand la fenêtre est fermée
+	ForceClose      bool    `json:"forceClose,omitempty"`      // fermer les logiciels tout de suite, sans fermeture douce
+	Checks          []Check `json:"checks,omitempty"`          // vérifications avant de lancer le jeu
+	StopOnCheckFail bool    `json:"stopOnCheckFail,omitempty"` // ne pas lancer le jeu si une vérification échoue
+	NoSimHubCheck   bool    `json:"noSimHubCheck,omitempty"`   // ne pas vérifier le mode de lecture de SimHub
 }
 
 // Profile : une variante de séquence (ex. « VR » ou « Écran ») qui limite les logiciels lancés.
@@ -240,6 +252,9 @@ func (c *Config) validate() error {
 		seen["app:"+a.ID] = true
 		if strings.TrimSpace(a.Name) == "" {
 			return TE("v_app_name", a.ID)
+		}
+		if a.WaitTimeout < 0 || a.WaitTimeout > 600 {
+			return TE("v_app_wait", a.Name)
 		}
 		if a.DelayAfter < 0 || a.DelayAfter > 120 {
 			return TE("v_app_delay", a.Name)

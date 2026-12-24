@@ -34,18 +34,19 @@ type gameState struct {
 }
 
 type stateResp struct {
-	Config    Config               `json:"config"`
-	Apps      []appState           `json:"apps"`
-	Games     []gameState          `json:"games"`
-	Status    Status               `json:"status"`
-	ExePath   string               `json:"exePath"`
-	CfgPath   string               `json:"cfgPath"`
-	Version   string               `json:"version"`
-	Tray      bool                 `json:"tray"`
-	Autostart bool                 `json:"autostart"`
-	Lang      string               `json:"lang"`
-	Update    UpdateInfo           `json:"update"`
-	Stats     map[string]GameStats `json:"stats"`
+	Config      Config               `json:"config"`
+	Apps        []appState           `json:"apps"`
+	Games       []gameState          `json:"games"`
+	Status      Status               `json:"status"`
+	ExePath     string               `json:"exePath"`
+	CfgPath     string               `json:"cfgPath"`
+	Version     string               `json:"version"`
+	Tray        bool                 `json:"tray"`
+	Autostart   bool                 `json:"autostart"`
+	Lang        string               `json:"lang"`
+	Update      UpdateInfo           `json:"update"`
+	Stats       map[string]GameStats `json:"stats"`
+	LastSession *SessionReport       `json:"lastSession,omitempty"`
 }
 
 var trayMode bool
@@ -83,6 +84,9 @@ func buildState() (stateResp, error) {
 	running, _ := sysImpl.Running()
 	exe, _ := os.Executable()
 	s := stateResp{Config: c, Status: getStatus(), ExePath: exe, CfgPath: configPath(), Version: version, Tray: trayMode, Autostart: getAutostart(), Lang: lang(), Update: getUpdate(), Stats: gameStats(c)}
+	if reps := listReports(1); len(reps) > 0 {
+		s.LastSession = &reps[0]
+	}
 	for _, a := range c.Apps {
 		s.Apps = append(s.Apps, appState{App: a, Running: isRunning(running, a.Process), Found: sysImpl.FileExists(a.Path)})
 	}
@@ -201,6 +205,19 @@ func newMux() *http.ServeMux {
 		}
 		writeJSON(w, 200, map[string]bool{"ok": true})
 	}))
+
+	mux.HandleFunc("/api/devices", guard(func(w http.ResponseWriter, r *http.Request) {
+		devs, err := listDevices()
+		if err != nil {
+			writeErr(w, 500, err)
+			return
+		}
+		writeJSON(w, 200, map[string]any{"devices": devs})
+	}))
+
+	mux.HandleFunc("/api/sessions", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, map[string]any{"sessions": listReports(20)})
+	})
 
 	mux.HandleFunc("/api/pick", guard(func(w http.ResponseWriter, r *http.Request) {
 		p, err := pickFile(r.URL.Query().Get("initial"), r.URL.Query().Get("kind") == "image")
@@ -382,6 +399,24 @@ func newMux() *http.ServeMux {
 	return mux
 }
 
+// anyGameRunning dit si l'un des jeux configurés tourne.
+func anyGameRunning() bool {
+	c, err := loadConfig()
+	if err != nil {
+		return false
+	}
+	r, err := sysImpl.Running()
+	if err != nil {
+		return false
+	}
+	for _, g := range c.Games {
+		if isRunning(r, g.Process) {
+			return true
+		}
+	}
+	return false
+}
+
 // stopLegacyInstance ferme un ancien SimLauncher (1.7 ou avant) qui occupe le port de
 // l'interface : sans cela, ouvrir RigStart affichait la fenêtre de l'ancienne version,
 // avec son ancienne configuration. Seul notre ancien programme répond à cet en-tête ;
@@ -446,7 +481,9 @@ func runUI(c Config, tray, openWindow bool) error {
 	// Fermeture automatique quand la fenêtre est fermée (plus de ping) et que rien n'est en cours.
 	go func() {
 		for range time.Tick(15 * time.Second) {
-			if st := getStatus(); time.Now().Unix()-lastPing.Load() > 45 && !st.Busy && st.Watching == 0 {
+			// Une partie en cours garde RigStart actif (temps de jeu, rapport de session),
+			// même si elle a été lancée en dehors de RigStart.
+			if st := getStatus(); time.Now().Unix()-lastPing.Load() > 45 && !st.Busy && st.Watching == 0 && !anyGameRunning() {
 				log.Print("Interface fermée, arrêt du lanceur")
 				os.Exit(0)
 			}

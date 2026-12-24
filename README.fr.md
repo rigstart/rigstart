@@ -38,6 +38,9 @@ Une session de sim racing en VR, c'est souvent quatre ou cinq logiciels à ouvri
 - **Feux de départ** : cinq feux suivent la séquence et passent au vert quand le jeu est lancé.
 - **Fin de session** : un bouton, une touche Stream Deck ou le menu de l'icône ferme le jeu et tous les logiciels.
 - **Fermeture automatique (option)** : quand le jeu se termine, RigStart ferme les logiciels cochés (Crew Chief, par exemple).
+- **Attendre que ce soit prêt** : au lieu d'une pause fixe, un logiciel peut attendre qu'un périphérique apparaisse (le son du casque, par exemple) ou qu'un processus démarre, avant de lancer le suivant.
+- **Vérifications avant le jeu** : RigStart s'assure que tes pédales, ta base ou ton casque sont branchés, et prévient quand SimHub lit le jeu en UDP. Il peut aussi refuser de lancer le jeu si une vérification échoue.
+- **Rapport de session** : après chaque session, un court bilan de ce qui a démarré, si tout était prêt, du temps de jeu, des coupures USB relevées par SimHub et de l'état du vent. Le dernier s'affiche dans l'onglet Jeux ; les assistants IA peuvent aussi les lire.
 
 **Ta bibliothèque**
 - **Détection des jeux Steam** : retrouve les jeux de course installés dans Steam et ajoute ceux que tu coches, avec leur image Steam, leur processus et les logiciels compagnons.
@@ -108,8 +111,9 @@ Les réglages sont rangés en onglets à gauche. *Enregistrer* applique en une f
 | **Apparence** | Style des cartes de l'onglet Jeux : Classique, Bandeau, Fiche ou Horizontale, avec un aperçu de chacun. |
 | **Général** | *Comportement* : démarrer avec Windows, rester près de l'horloge quand on ferme la fenêtre, fermer les logiciels en douceur (ou immédiatement), fermer les logiciels à la fin du jeu. *Séquence* : pause avant le jeu, port de l'interface. *Sauvegarde* : exporter et importer toute la configuration dans un fichier JSON. |
 | **Jeux** | *Détecter mes jeux Steam*, puis une ligne par jeu (clic pour la déplier) : nom, identifiant, AppID Steam ou exécutable, arguments, processus, couleur, image de la carte (*Parcourir* ou *Image Steam*), *Masquer le nom*, logiciels à démarrer avant. |
-| **Logiciels** | Une ligne par logiciel compagnon : nom, chemin, arguments, processus, pause après le démarrage, *Fermer après* (fermé à la fin du jeu). L'ordre de la liste est l'ordre de démarrage. |
+| **Logiciels** | Une ligne par logiciel compagnon : nom, chemin, arguments, processus, pause après le démarrage, *Fermer après* (fermé à la fin du jeu), *Attendre qu'il soit prêt* (un nom de périphérique comme `Pimax AirLink`, ou un processus comme `vrmonitor.exe`) et l'attente maximale. L'ordre de la liste est l'ordre de démarrage, modifiable avec les flèches ▲ ▼. |
 | **Profils** | Nom, identifiant et logiciels autorisés dans chaque profil. Un jeu ne démarre que les logiciels qu'il a *et* que le profil autorise. |
+| **Vérifications** | Périphériques qui doivent être présents avant de lancer le jeu (texte cherché dans le nom des périphériques de Windows, *Afficher mes périphériques* les liste), éventuellement par profil. *Ne pas lancer le jeu si une vérification échoue*, et l'alerte SimHub en UDP. |
 | **Intégrations** | Home Assistant et webhooks : deux adresses appelées au début et à la fin d'une session, chacune avec un bouton *Tester*. Voir [plus bas](#home-assistant-et-webhooks). |
 | **Mises à jour** | Vérifier automatiquement les nouvelles versions (activé par défaut), les installer automatiquement (désactivé par défaut), *Vérifier maintenant*, liens vers le projet, les notes de version et les signalements sur GitHub. |
 
@@ -187,6 +191,7 @@ RigStart parle le [Model Context Protocol](https://modelcontextprotocol.io) sur 
 | `end_session` | Ferme le jeu et tous les logiciels |
 | `add_game`, `add_app` | Ajoute un jeu (AppID Steam ou .exe) ou un logiciel, éventuellement à certains jeux |
 | `scan_steam_games`, `import_steam_games` | Liste les jeux Steam installés et les ajoute avec leur image |
+| `get_session_reports`, `list_devices` | Rapports des dernières sessions ; périphériques que Windows voit en ce moment |
 | `simhub_wind_status`, `simhub_wind_set` | Lit les réglages ShakeIt Wind de SimHub (interrupteur général, profil actif) ; active ou coupe l'interrupteur général quand SimHub est fermé, avec une sauvegarde |
 
 Exemples : *« Lance Le Mans Ultimate »*, *« Est-ce que SimHub tourne ? »*, *« Ajoute mes nouveaux jeux de course Steam »*, *« Ajoute OpenKneeboard avant AMS2 et LMU »*, *« Termine la session »*.
@@ -223,6 +228,7 @@ Tout reste sur ton PC, dans `%APPDATA%\RigStart` :
 | `covers\` | Les images copiées depuis Steam |
 | `stats.json` | Le temps de jeu mesuré par RigStart (celui de Steam est seulement lu, jamais modifié) |
 | `launcher.log` | Le journal des dernières sessions |
+| `sessions\` | Les rapports des 30 dernières sessions (JSON) |
 | `crash.log` | Le détail d'une erreur, si RigStart plante |
 
 RigStart ne se connecte qu'à GitHub (vérification et téléchargement des mises à jour) et aux adresses de webhook que tu indiques. L'interface n'écoute que sur `127.0.0.1:47821`, et toute requête qui modifie quelque chose doit porter un en-tête `X-RigStart` : une page web ne peut pas déclencher de lancement.
@@ -267,6 +273,7 @@ L'installeur se construit avec [Inno Setup 6](https://jrsoftware.org/isinfo.php)
 
 | Version | Changements |
 |---|---|
+| 1.9.0 | *Attendre qu'il soit prêt* pour les logiciels (périphérique ou processus), vérifications avant le jeu (périphériques présents, alerte SimHub en UDP, arrêt possible), rapports de session (onglet Jeux et MCP `get_session_reports`), MCP `list_devices`. RigStart reste actif tant qu'un jeu tourne : le temps de jeu est compté même fenêtre fermée. |
 | 1.8.4 | Réglages › Logiciels : liste numérotée avec flèches ▲ ▼ pour changer l'ordre de lancement sans ouvrir chaque logiciel. |
 | 1.8.3 | Outils MCP `simhub_wind_status` et `simhub_wind_set` pour ShakeIt Wind de SimHub. |
 | 1.8.2 | Profils : un logiciel coché seulement dans un profil (comme SteamVR en VR) démarre enfin ; ouvrir RigStart ferme un ancien SimLauncher encore lancé et remplace son démarrage avec Windows. |

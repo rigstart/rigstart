@@ -202,3 +202,23 @@ func systemLang() string {
 	}
 	return envLang()
 }
+
+// platformDevices liste les périphériques présents et en état de marche (Gestionnaire de
+// périphériques), y compris les sorties et entrées audio (« Haut-parleurs (Pimax AirLink) »).
+func platformDevices() ([]string, error) {
+	const script = `[Console]::OutputEncoding=[Text.Encoding]::UTF8
+Get-PnpDevice -PresentOnly -Status OK -ErrorAction SilentlyContinue | ForEach-Object { $_.FriendlyName } | Where-Object { $_ } | Sort-Object -Unique`
+	cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script)
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+	out, err := cmd.Output()
+	if err != nil {
+		return nil, TE("devices_fail", err)
+	}
+	var devs []string
+	for _, l := range strings.Split(string(out), "\n") {
+		if l = strings.TrimSpace(l); l != "" {
+			devs = append(devs, l)
+		}
+	}
+	return devs, nil
+}

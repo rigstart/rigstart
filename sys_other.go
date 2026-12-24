@@ -73,3 +73,8 @@ func syncInstalledVersion()      {}
 func removeLegacyAutostart()     {}
 func setAutostart(on bool) error { fakeAutostart = on; return nil }
 func quitApp(code int)           { os.Exit(code) }
+
+// fakeDevices : périphériques simulés pour les tests.
+var fakeDevices []string
+
+func platformDevices() ([]string, error) { return append([]string(nil), fakeDevices...), nil }

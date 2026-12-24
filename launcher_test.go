@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -16,8 +17,19 @@ func setup(t *testing.T) *fakeSys {
 	t.Setenv("RIGSTART_HOME", t.TempDir())
 	f := &fakeSys{running: map[string]bool{}}
 	sysImpl = f
-	sleep = func(time.Duration) {}
+	// Arrête les surveillances laissées par le test précédent avant de changer l'horloge.
+	watchGen.Add(1)
+	for i := 0; i < 400 && getStatus().Watching > 0; i++ {
+		time.Sleep(5 * time.Millisecond)
+	}
+	// Horloge simulée : chaque pause fait avancer l'heure, sans attendre vraiment.
+	var clock atomic.Int64
+	clock.Store(time.Now().UnixNano())
+	now = func() time.Time { return time.Unix(0, clock.Load()) }
+	sleep = func(d time.Duration) { clock.Add(int64(d)) }
+	stMu.Lock()
 	status = Status{}
+	stMu.Unlock()
 	return f
 }
 

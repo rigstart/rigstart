@@ -49,6 +49,9 @@ func init() {
 
 func init() {
 	mcpTools = append(mcpTools,
+		mcpTool{"get_session_reports", "Reports of the last sim racing sessions launched by RigStart, newest first: apps started and whether they were ready in time, pre-launch checks (devices present, SimHub reading mode), play time, USB drop-outs seen by SimHub, wind on or off, and a list of problems.", map[string]any{
+			"type": "object", "properties": map[string]any{"count": map[string]any{"type": "integer", "description": "How many sessions (default 1, max 20)"}}, "additionalProperties": false}},
+		mcpTool{"list_devices", "List the devices Windows currently sees (as in Device Manager, including audio outputs and microphones). Useful to set up pre-launch checks or the 'wait until ready' condition of an app.", noArgs()},
 		mcpTool{"simhub_wind_status", "Read SimHub's ShakeIt Wind settings: whether the main wind switch is on, the active wind profile, each profile's rest and speed wind, and whether SimHub is running. Read-only; SimHub may be open.", noArgs()},
 		mcpTool{"simhub_wind_set", "Turn SimHub's main ShakeIt Wind switch on or off. Only works while SimHub is closed (SimHub would overwrite the change); a backup of the settings file is made first. Changes nothing else.", map[string]any{
 			"type": "object", "properties": map[string]any{"enabled": map[string]any{"type": "boolean", "description": "true to turn the wind on, false to turn it off"}}, "required": []string{"enabled"}, "additionalProperties": false}},

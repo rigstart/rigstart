@@ -214,6 +214,26 @@ func callTool(name string, args map[string]any) map[string]any {
 			return toolText(err.Error(), true)
 		}
 		return toolText(text, false)
+	case "get_session_reports":
+		n := 1
+		if v, ok := args["count"].(float64); ok && v >= 1 {
+			n = int(v)
+		}
+		if n > 20 {
+			n = 20
+		}
+		reps := listReports(n)
+		if len(reps) == 0 {
+			return toolText("No session report yet: reports are made for games launched by RigStart (button, Stream Deck, tray or MCP).", false)
+		}
+		j, _ := json.MarshalIndent(reps, "", "  ")
+		return toolText(string(j), false)
+	case "list_devices":
+		devs, err := listDevices()
+		if err != nil {
+			return toolText(err.Error(), true)
+		}
+		return toolText(strings.Join(devs, "\n"), false)
 	case "simhub_wind_status":
 		st, err := readWind(c)
 		if err != nil {

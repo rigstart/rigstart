@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-const version = "1.8.4"
+const version = "1.9.0"
 
 func main() {
 	gameID := flag.String("game", "", "lance le jeu indiqué (ex. ams2) sans interface — pour le Stream Deck")
@@ -84,9 +84,11 @@ func main() {
 			}
 		}
 		if len(missing) > 0 {
-			messageBox(T("warn_title"), strings.Join(missing, "\n"))
+			go messageBox(T("warn_title"), strings.Join(missing, "\n")) // sans bloquer la surveillance du jeu
 		}
-		if !*noWait {
+		if *noWait {
+			finishReport(c, g)
+		} else {
 			maybeWatch(c, g.ID)
 		}
 	default:

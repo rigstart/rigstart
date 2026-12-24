@@ -38,6 +38,9 @@ A VR sim racing session usually means opening four or five programs in the right
 - **Starting lights**: five lights follow the sequence and turn green when the game is launched.
 - **End session**: one button, Stream Deck key or tray menu entry closes the game and every companion app.
 - **Optional auto-close**: when the game exits, RigStart closes the apps you marked (Crew Chief, for example).
+- **Wait until ready**: instead of a fixed delay, an app can wait until a device appears (the headset's audio, for example) or a process starts, before the next app is launched.
+- **Checks before the game**: RigStart makes sure your pedals, wheel base or headset are plugged in, and warns when SimHub reads the game over UDP. It can also refuse to start the game when a check fails.
+- **Session report**: after every session, a short report of what started, whether everything was ready, play time, USB drop-outs seen by SimHub and whether the wind was on. The last one is shown in the Games tab; AI assistants can read them too.
 
 **Your library**
 - **Steam detection**: finds the racing games installed in Steam and adds the ones you tick, with their Steam picture, process name and companion apps.
@@ -108,8 +111,9 @@ Settings are split into tabs on the left. *Save* applies the changes of every ta
 | **Appearance** | Card style for the Games tab: Classic, Band, Sheet or Horizontal, with a preview of each. |
 | **General** | *Behaviour*: start with Windows, stay next to the clock when the window is closed, close apps gracefully (or immediately), close apps when the game exits. *Sequence*: pause before the game, interface port. *Backup*: export and import the whole configuration as a JSON file. |
 | **Games** | *Find my Steam games*, then one line per game (click to expand): name, ID, Steam AppID or executable, arguments, process name, colour, card picture (*Browse* or *Steam picture*), *Hide the name*, apps to start first. |
-| **Apps** | One line per companion app: name, path, arguments, process name, delay after start, *Close after* (closed when the game exits). The order of the list is the start order. |
+| **Apps** | One line per companion app: name, path, arguments, process name, delay after start, *Close after* (closed when the game exits), *Wait until ready* (a device name such as `Pimax AirLink`, or a process such as `vrmonitor.exe`) and its maximum wait. The order of the list is the start order, changed with the ▲ ▼ arrows. |
 | **Profiles** | Name, ID and the apps allowed in each profile. A game only starts the apps it has *and* the profile allows. |
+| **Checks** | Devices that must be present before the game starts (text looked for in the Windows device names, *Show my devices* lists them), optionally per profile. *Don't start the game if a check fails*, and the SimHub UDP warning. |
 | **Integrations** | Home Assistant and webhooks: two URLs called at the start and end of a session, each with a *Test* button. See [below](#home-assistant-and-webhooks). |
 | **Updates** | Check for new versions automatically (on by default), install them automatically (off by default), *Check now*, links to the project, release notes and issues on GitHub. |
 
@@ -187,6 +191,7 @@ RigStart speaks the [Model Context Protocol](https://modelcontextprotocol.io) ov
 | `end_session` | Closes the game and every app |
 | `add_game`, `add_app` | Adds a game (Steam AppID or .exe) or an app, optionally to some games |
 | `scan_steam_games`, `import_steam_games` | Lists installed Steam games and adds them with their picture |
+| `get_session_reports`, `list_devices` | Reports of the last sessions; devices Windows currently sees |
 | `simhub_wind_status`, `simhub_wind_set` | Reads SimHub's ShakeIt Wind settings (main switch, active profile); turns the main switch on or off while SimHub is closed, with a backup |
 
 Examples: *"Launch Le Mans Ultimate"*, *"Is SimHub running?"*, *"Add my new Steam racing games"*, *"Add OpenKneeboard before AMS2 and LMU"*, *"End the session"*.
@@ -223,6 +228,7 @@ Everything stays on your PC, in `%APPDATA%\RigStart`:
 | `covers\` | Pictures copied from Steam |
 | `stats.json` | Play time measured by RigStart (Steam's own play time is only read, never changed) |
 | `launcher.log` | Log of the last sessions |
+| `sessions\` | Reports of the last 30 sessions (JSON) |
 | `crash.log` | Error details, if RigStart ever crashes |
 
 RigStart only connects to GitHub (update check and download) and to the webhook URLs you enter. The interface listens on `127.0.0.1:47821` only, and every request that changes something must carry an `X-RigStart` header, so web pages can't trigger a launch.
@@ -267,6 +273,7 @@ The installer is built with [Inno Setup 6](https://jrsoftware.org/isinfo.php) on
 
 | Version | Changes |
 |---|---|
+| 1.9.0 | *Wait until ready* for apps (device or process), checks before the game (devices present, SimHub UDP warning, optional stop), session reports (Games tab and MCP `get_session_reports`), MCP `list_devices`. RigStart stays active while a game is running, so play time is counted even when the window is closed. |
 | 1.8.4 | Settings › Apps: numbered list with ▲ ▼ arrows to change the start order without opening each app. |
 | 1.8.3 | MCP tools `simhub_wind_status` and `simhub_wind_set` for SimHub's ShakeIt Wind. |
 | 1.8.2 | Profiles: an app ticked only in a profile (such as SteamVR in VR) now starts; opening RigStart closes an old SimLauncher that was still running and replaces its start-with-Windows entry. |
